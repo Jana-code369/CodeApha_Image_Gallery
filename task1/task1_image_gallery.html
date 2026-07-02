@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Gallery | CodeAlpha Task 1</title>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131a2a;
+            --bg-card: rgba(26, 35, 58, 0.7);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --accent-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 40%);
+        }
+
+        header {
+            padding: 2.5rem 5%;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(19, 26, 42, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #e879f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            border-radius: 999px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.65rem 1rem 0.65rem 2.5rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(11, 15, 25, 0.8);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .filter-controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.4rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        main {
+            flex: 1;
+            padding: 3rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 2rem;
+            perspective: 1000px;
+        }
+
+        .gallery-item {
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px) scale(1.01);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+        }
+
+        .img-container {
+            width: 100%;
+            aspect-ratio: 4/3;
+            overflow: hidden;
+            position: relative;
+            background: #0f172a;
+        }
+
+        .img-container svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-item:hover .img-container svg {
+            transform: scale(1.1);
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(11, 15, 25, 0.9) 0%, rgba(11, 15, 25, 0.2) 50%, transparent 100%);
+            opacity: 0;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.5rem;
+        }
+
+        .gallery-item:hover .overlay {
+            opacity: 1;
+        }
+
+        .item-category {
+            font-size: 0.75rem;
+            color: #a5b4fc;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .item-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            cursor: pointer;
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .fav-btn:hover {
+            transform: scale(1.15);
+            background: rgba(236, 72, 153, 0.8);
+            border-color: #ec4899;
+        }
+
+        .fav-btn.active {
+            color: #ec4899;
+            background: rgba(236, 72, 153, 0.2);
+            border-color: #ec4899;
+        }
+
+        /* LIGHTBOX STYLES */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 10, 18, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2rem;
+        }
+
+        .lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            z-index: 10;
+        }
+
+        .lightbox-title-area h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .lightbox-title-area p {
+            color: #a5b4fc;
+            font-size: 0.9rem;
+        }
+
+        .lightbox-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .lightbox-close:hover {
+            background: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .lightbox-content {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .lightbox-img-wrapper {
+            max-width: 90%;
+            max-height: 70vh;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            transition: filter 0.3s ease, transform 0.3s ease;
+        }
+
+        .lightbox-img-wrapper svg {
+            width: 100%;
+            height: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .nav-prev { left: 1.5rem; }
+        .nav-next { right: 1.5rem; }
+
+        .lightbox-bottom {
+            background: rgba(19, 26, 42, 0.8);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .filter-editor {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .slider-group input[type="range"] {
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .reset-filters-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .reset-filters-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 5rem 1rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-btn { width: 44px; height: 44px; }
+            .nav-prev { left: 0.5rem; }
+            .nav-next { right: 0.5rem; }
+            .lightbox-bottom { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="brand">
+                <span>✨ Lumina Gallery</span>
+                <span class="badge">Task 01</span>
+            </div>
+            <div class="search-box">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="searchInput" placeholder="Search artwork by title or tag...">
+            </div>
+        </div>
+        <div class="filter-controls" id="filterControls">
+            <button class="filter-btn active" data-category="all">All Masterpieces</button>
+            <button class="filter-btn" data-category="Cyberpunk">Cyberpunk</button>
+            <button class="filter-btn" data-category="Architecture">Architecture</button>
+            <button class="filter-btn" data-category="Nature">Nature</button>
+            <button class="filter-btn" data-category="Abstract">Abstract</button>
+            <button class="filter-btn" data-category="favorites">❤️ Favorites</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="gallery-grid" id="galleryGrid">
+            <!-- Rendered by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-top">
+            <div class="lightbox-title-area">
+                <h3 id="lbTitle">Artwork Title</h3>
+                <p id="lbCategory">Category • 2026</p>
+            </div>
+            <button class="lightbox-close" id="lbClose">×</button>
+        </div>
+
+        <div class="lightbox-content">
+            <button class="nav-btn nav-prev" id="lbPrev">‹</button>
+            <div class="lightbox-img-wrapper" id="lbImgWrapper">
+                <!-- SVG injected here -->
+            </div>
+            <button class="nav-btn nav-next" id="lbNext">›</button>
+        </div>
+
+        <div class="lightbox-bottom">
+            <div class="filter-editor">
+                <span style="font-weight: 600; font-size: 0.85rem; color: #fff;">🎨 Live Filters:</span>
+                <div class="slider-group">
+                    <label>Brightness</label>
+                    <input type="range" id="filterBrightness" min="50" max="150" value="100">
+                </div>
+                <div class="slider-group">
+                    <label>Contrast</label>
+                    <input type="range" id="filterContrast" min="50" max="150" value="100">
+                </div>
+                <div class="slider-group">
+                    <label>Hue</label>
+                    <input type="range" id="filterHue" min="0" max="360" value="0">
+                </div>
+                <button class="reset-filters-btn" id="resetFilters">Reset</button>
+            </div>
+            <div style="font-size: 0.85rem; color: #a5b4fc;">
+                Counter: <span id="lbCounter">1 / 8</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        CodeAlpha Internship Task 1 • Designed & Built with Pure HTML5, CSS3 Glassmorphism & Vanilla JavaScript
+    </footer>
+
+    <script>
+        // Gallery Artwork Data with Embedded High-Quality Procedural SVGs
+        const galleryData = [
+            {
+                id: 1,
+                title: "Neon Metropolis 2099",
+                category: "Cyberpunk",
+                tags: ["city", "neon", "future", "lights"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0f172a" />
+                            <stop offset="100%" stop-color="#1e1b4b" />
+                        </linearGradient>
+                        <linearGradient id="skyline" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f43f5e" />
+                            <stop offset="50%" stop-color="#8b5cf6" />
+                            <stop offset="100%" stop-color="#06b6d4" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#g1)" />
+                    <!-- Moon -->
+                    <circle cx="650" cy="150" r="60" fill="#f43f5e" opacity="0.8" filter="blur(4px)" />
+                    <circle cx="650" cy="150" r="50" fill="#fecdd3" />
+                    <!-- Buildings -->
+                    <rect x="50" y="250" width="80" height="350" fill="#090d16" />
+                    <rect x="70" y="270" width="10" height="300" fill="#06b6d4" opacity="0.6" />
+                    <rect x="100" y="270" width="10" height="300" fill="#f43f5e" opacity="0.6" />
+                    <rect x="160" y="180" width="110" height="420" fill="#0c1220" />
+                    <polygon points="215,100 160,180 270,180" fill="#0c1220" />
+                    <!-- Glowing Grid -->
+                    <path d="M0,450 L800,450 M0,500 L800,500 M0,550 L800,550" stroke="#8b5cf6" stroke-width="1" opacity="0.3" />
+                    <path d="M400,450 L100,600 M400,450 L300,600 M400,450 L500,600 M400,450 L700,600" stroke="#06b6d4" stroke-width="2" opacity="0.5" />
+                    <rect x="320" y="220" width="140" height="380" fill="#111827" />
+                    <circle cx="390" cy="280" r="30" stroke="#f43f5e" stroke-width="6" fill="none" />
+                    <rect x="500" y="300" width="90" height="300" fill="#090d16" />
+                    <rect x="630" y="200" width="120" height="400" fill="#0f172a" />
+                </svg>`
+            },
+            {
+                id: 2,
+                title: "Geometric Solitude",
+                category: "Architecture",
+                tags: ["minimal", "modern", "geometry", "structure"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#e2e8f0" />
+                            <stop offset="100%" stop-color="#94a3b8" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#g2)" />
+                    <circle cx="400" cy="300" r="220" fill="#f8fafc" />
+                    <!-- Brutalist Arch -->
+                    <path d="M250,550 L250,250 A150,150 0 0,1 550,250 L550,550 L470,550 L470,260 A80,80 0 0,0 330,260 L330,550 Z" fill="#334155" />
+                    <!-- Stairs -->
+                    <polygon points="330,550 470,550 500,600 300,600" fill="#1e293b" />
+                    <line x1="320" y1="575" x2="485" y2="575" stroke="#64748b" stroke-width="2" />
+                    <!-- Shadows -->
+                    <polygon points="550,250 650,350 650,550 550,550" fill="#1e293b" opacity="0.3" />
+                </svg>`
+            },
+            {
+                id: 3,
+                title: "Aurora Sanctuary",
+                category: "Nature",
+                tags: ["forest", "night", "mountains", "stars"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="g3" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#020617" />
+                            <stop offset="60%" stop-color="#0f172a" />
+                            <stop offset="100%" stop-color="#064e3b" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#g3)" />
+                    <!-- Stars -->
+                    <circle cx="100" cy="80" r="1.5" fill="#fff" />
+                    <circle cx="240" cy="120" r="2" fill="#fff" />
+                    <circle cx="450" cy="70" r="1" fill="#fff" />
+                    <circle cx="670" cy="95" r="2" fill="#fff" />
+                    <!-- Aurora Waves -->
+                    <path d="M0,200 Q200,100 400,220 T800,150 L800,300 Q500,250 300,350 T0,280 Z" fill="#10b981" opacity="0.25" />
+                    <path d="M0,170 Q300,250 500,130 T800,200 L800,350 L0,350 Z" fill="#34d399" opacity="0.15" />
+                    <!-- Mountains -->
+                    <polygon points="0,450 200,250 450,450" fill="#065f46" />
+                    <polygon points="300,450 550,200 800,450" fill="#047857" />
+                    <!-- Lake reflection -->
+                    <rect x="0" y="450" width="800" height="150" fill="#022c22" />
+                    <ellipse cx="400" cy="520" rx="300" ry="20" fill="#10b981" opacity="0.15" />
+                </svg>`
+            },
+            {
+                id: 4,
+                title: "Quantum Chromodynamics",
+                category: "Abstract",
+                tags: ["shapes", "colors", "energy", "vibrant"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="g4" cx="50%" cy="50%" r="75%">
+                            <stop offset="0%" stop-color="#3b82f6" />
+                            <stop offset="50%" stop-color="#8b5cf6" />
+                            <stop offset="100%" stop-color="#090d16" />
+                        </radialGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#g4)" />
+                    <!-- Abstract Spheres -->
+                    <circle cx="400" cy="300" r="150" fill="none" stroke="#ec4899" stroke-width="4" stroke-dasharray="20 10" />
+                    <circle cx="400" cy="300" r="110" fill="none" stroke="#06b6d4" stroke-width="8" opacity="0.7" />
+                    <circle cx="400" cy="300" r="60" fill="#f59e0b" />
+                    <polygon points="400,100 600,450 200,450" fill="none" stroke="#fff" stroke-width="2" opacity="0.4" />
+                    <circle cx="280" cy="220" r="30" fill="#ec4899" opacity="0.8" />
+                    <circle cx="520" cy="380" r="45" fill="#10b981" opacity="0.8" />
+                </svg>`
+            },
+            {
+                id: 5,
+                title: "Cybernetic Oasis",
+                category: "Cyberpunk",
+                tags: ["palm", "neon", "retro", "synthwave"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="g5" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#18181b" />
+                            <stop offset="60%" stop-color="#581c87" />
+                            <stop offset="100%" stop-color="#be185d" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#g5)" />
+                    <!-- Sun -->
+                    <circle cx="400" cy="320" r="120" fill="#fbbf24" />
+                    <!-- Sun cuts -->
+                    <rect x="250" y="260" width="300" height="6" fill="#581c87" />
+                    <rect x="250" y="280" width="300" height="10" fill="#581c87" />
+                    <rect x="250" y="305" width="300" height="16" fill="#581c87" />
+                    <!-- Grid floor -->
+                    <polygon points="0,600 350,380 450,380 800,600" fill="#09090b" />
+                    <line x1="400" y1="380" x2="400" y2="600" stroke="#ec4899" stroke-width="3" />
+                    <line x1="375" y1="380" x2="200" y2="600" stroke="#ec4899" stroke-width="2" />
+                    <line x1="425" y1="380" x2="600" y2="600" stroke="#ec4899" stroke-width="2" />
+                    <line x1="100" y1="440" x2="700" y2="440" stroke="#ec4899" stroke-width="1" />
+                    <line x1="0" y1="510" x2="800" y2="510" stroke="#ec4899" stroke-width="2" />
+                </svg>`
+            },
+            {
+                id: 6,
+                title: "The Glass Pavilion",
+                category: "Architecture",
+                tags: ["glass", "modern", "design", "interior"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="800" height="600" fill="#0f172a" />
+                    <rect x="150" y="150" width="500" height="300" fill="none" stroke="#38bdf8" stroke-width="3" />
+                    <line x1="275" y1="150" x2="275" y2="450" stroke="#38bdf8" stroke-width="1" opacity="0.5" />
+                    <line x1="400" y1="150" x2="400" y2="450" stroke="#38bdf8" stroke-width="1" opacity="0.5" />
+                    <line x1="525" y1="150" x2="525" y2="450" stroke="#38bdf8" stroke-width="1" opacity="0.5" />
+                    <polygon points="150,450 650,450 750,550 50,550" fill="#1e293b" />
+                    <circle cx="400" cy="300" r="60" fill="#e2e8f0" opacity="0.1" />
+                    <path d="M400,150 L400,450" stroke="#f43f5e" stroke-width="2" />
+                </svg>`
+            },
+            {
+                id: 7,
+                title: "Emerald Canopy",
+                category: "Nature",
+                tags: ["trees", "green", "peace", "zen"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="g7" cx="50%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#a7f3d0" />
+                            <stop offset="50%" stop-color="#059669" />
+                            <stop offset="100%" stop-color="#064e3b" />
+                        </radialGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#g7)" />
+                    <!-- Sun rays -->
+                    <polygon points="400,0 200,600 300,600" fill="#fff" opacity="0.1" />
+                    <polygon points="400,0 450,600 580,600" fill="#fff" opacity="0.08" />
+                    <!-- Silhouetted foliage -->
+                    <circle cx="150" cy="400" r="180" fill="#022c22" />
+                    <circle cx="650" cy="420" r="200" fill="#022c22" />
+                    <circle cx="400" cy="550" r="150" fill="#064e3b" />
+                </svg>`
+            },
+            {
+                id: 8,
+                title: "Hyperdimensional Prism",
+                category: "Abstract",
+                tags: ["prism", "light", "refraction", "spectrum"],
+                svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="800" height="600" fill="#050505" />
+                    <polygon points="400,150 250,450 550,450" fill="none" stroke="#fff" stroke-width="4" />
+                    <!-- Incoming white beam -->
+                    <line x1="0" y1="380" x2="310" y2="350" stroke="#fff" stroke-width="6" />
+                    <!-- Outgoing rainbow -->
+                    <polygon points="480,350 800,280 800,300" fill="#ef4444" opacity="0.8" />
+                    <polygon points="480,350 800,300 800,320" fill="#f59e0b" opacity="0.8" />
+                    <polygon points="480,350 800,320 800,340" fill="#10b981" opacity="0.8" />
+                    <polygon points="480,350 800,340 800,360" fill="#3b82f6" opacity="0.8" />
+                    <polygon points="480,350 800,360 800,380" fill="#8b5cf6" opacity="0.8" />
+                </svg>`
+            }
+        ];
+
+        let favorites = JSON.parse(localStorage.getItem('lumina_favs')) || [1, 4];
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let currentLightboxIndex = 0;
+        let filteredItems = [];
+
+        const galleryGrid = document.getElementById('galleryGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterControls = document.getElementById('filterControls');
+        const lightbox = document.getElementById('lightbox');
+        const lbImgWrapper = document.getElementById('lbImgWrapper');
+        const lbTitle = document.getElementById('lbTitle');
+        const lbCategory = document.getElementById('lbCategory');
+        const lbCounter = document.getElementById('lbCounter');
+
+        function renderGallery() {
+            filteredItems = galleryData.filter(item => {
+                const matchesCategory = currentFilter === 'all' || 
+                    (currentFilter === 'favorites' && favorites.includes(item.id)) || 
+                    item.category.toLowerCase() === currentFilter.toLowerCase();
+                
+                const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filteredItems.length === 0) {
+                galleryGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+                        <h3>No artworks match your criteria</h3>
+                        <p style="margin-top: 0.5rem;">Try selecting a different filter or clearing your search query.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            galleryGrid.innerHTML = filteredItems.map((item, index) => {
+                const isFav = favorites.includes(item.id);
+                return `
+                    <div class="gallery-item" data-index="${index}">
+                        <button class="fav-btn ${isFav ? 'active' : ''}" data-id="${item.id}" title="Toggle Favorite">
+                            ${isFav ? '❤️' : '🤍'}
+                        </button>
+                        <div class="img-container">
+                            ${item.svg}
+                        </div>
+                        <div class="overlay">
+                            <span class="item-category">${item.category}</span>
+                            <h4 class="item-title">${item.title}</h4>
+                            <div class="item-meta">
+                                <span>Tags: ${item.tags.slice(0, 2).join(', ')}</span>
+                                <span style="color: #818cf8; font-weight: 600;">View Masterpiece →</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Toggle Favorites
+        galleryGrid.addEventListener('click', (e) => {
+            const favBtn = e.target.closest('.fav-btn');
+            if (favBtn) {
+                e.stopPropagation();
+                const id = parseInt(favBtn.dataset.id);
+                if (favorites.includes(id)) {
+                    favorites = favorites.filter(fId => fId !== id);
+                } else {
+                    favorites.push(id);
+                }
+                localStorage.setItem('lumina_favs', JSON.stringify(favorites));
+                renderGallery();
+                return;
+            }
+
+            const item = e.target.closest('.gallery-item');
+            if (item) {
+                openLightbox(parseInt(item.dataset.index));
+            }
+        });
+
+        // Filter Buttons
+        filterControls.addEventListener('click', (e) => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.category;
+            renderGallery();
+        });
+
+        // Search Input
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderGallery();
+        });
+
+        // Open Lightbox
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateLightboxContent() {
+            const item = filteredItems[currentLightboxIndex];
+            lbImgWrapper.innerHTML = item.svg;
+            lbTitle.textContent = item.title;
+            lbCategory.textContent = `${item.category} • Tags: #${item.tags.join(' #')}`;
+            lbCounter.textContent = `${currentLightboxIndex + 1} / ${filteredItems.length}`;
+            applyFilters();
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('lbClose').addEventListener('click', closeLightbox);
+        document.getElementById('lbPrev').addEventListener('click', () => {
+            currentLightboxIndex = (currentLightboxIndex - 1 + filteredItems.length) % filteredItems.length;
+            updateLightboxContent();
+        });
+        document.getElementById('lbNext').addEventListener('click', () => {
+            currentLightboxIndex = (currentLightboxIndex + 1) % filteredItems.length;
+            updateLightboxContent();
+        });
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') document.getElementById('lbPrev').click();
+            if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
+        });
+
+        // Live Filters
+        const bSlider = document.getElementById('filterBrightness');
+        const cSlider = document.getElementById('filterContrast');
+        const hSlider = document.getElementById('filterHue');
+
+        function applyFilters() {
+            lbImgWrapper.style.filter = `brightness(${bSlider.value}%) contrast(${cSlider.value}%) hue-rotate(${hSlider.value}deg)`;
+        }
+
+        [bSlider, cSlider, hSlider].forEach(slider => {
+            slider.addEventListener('input', applyFilters);
+        });
+
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            bSlider.value = 100;
+            cSlider.value = 100;
+            hSlider.value = 0;
+            applyFilters();
+        });
+
+        // Initial Render
+        renderGallery();
+    </script>
+</body>
+</html>
